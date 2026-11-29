@@ -1,6 +1,6 @@
 {
   "name": "Launch-GoGoGo",
-  "short_name": "Launch-GoGoGo",
+  "short_name": "GoGoGo",
   "description": "同事午餐、晚餐代訂便當與儲值金管理工具",
   "start_url": "./index.html",
   "scope": "./",
@@ -20,13 +20,19 @@
       "src": "./icon-512.png",
       "sizes": "512x512",
       "type": "image/png",
-      "purpose": "any maskable"
+      "purpose": "any"
+    },
+    {
+      "src": "./icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
     },
     {
       "src": "./icon.svg",
       "sizes": "any",
       "type": "image/svg+xml",
-      "purpose": "any maskable"
+      "purpose": "any"
     }
   ]
 }
