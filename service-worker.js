@@ -1,4 +1,4 @@
-const CACHE_NAME = "launch-gogogo-pwa-v18";
+const CACHE_NAME = "launch-gogogo-pwa-v19";
 const THEATER_ASSET_CACHE_NAME = "launch-gogogo-theater-assets-v10";
 const ASSETS = [
   "./",
@@ -10,6 +10,8 @@ const ASSETS = [
   "./icon.svg",
   "./icon-192.png",
   "./icon-512.png",
+  "./icon-maskable-512.png",
+  "./apple-touch-icon.png",
   "./assets/theater/theater-assets-manifest.json"
 ];
 const CORE_ASSET_URLS = new Set(ASSETS.map((asset) => new URL(asset, self.location.href).href));

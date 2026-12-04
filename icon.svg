@@ -1,5 +1,131 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
-  <rect width="512" height="512" rx="112" fill="#1f6f5b"/>
-  <path fill="#f6f4ee" d="M134 118h244c20 0 36 16 36 36v204c0 20-16 36-36 36H134c-20 0-36-16-36-36V154c0-20 16-36 36-36Zm18 70v44h208v-44H152Zm0 80v34h82v-34h-82Zm116 0v34h92v-34h-92Zm-116 62v34h82v-34h-82Zm116 0v34h92v-34h-92Z"/>
-  <path fill="#d66b3d" d="M166 96h180v42H166z"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024">
+  <!--
+    Launch-GoGoGo · style B (rendered object) · a cream card-stock lunch ticket on the brand-green
+    tile: meal voucher (the prepaid ledger) + admission ticket (the daily order theatre).
+    Green rice bowl + chopsticks letterpressed into the body; terracotta stub torn half off.
+    Palette: green #1F6F5B (theme-color) · cream #F6F4EE · terracotta #D66B3D.
+    Light: top-left, ~30deg. Every shadow, rim and bevel offset below is set in screen space and
+    rotated into its piece's frame, so the -8deg body and the -17deg stub share one light.
+    Shadows tinted deep green / burnt terracotta / warm umber, never black.
+  -->
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0.15" y2="1">
+      <stop offset="0" stop-color="#2C8A6C"/><stop offset="0.55" stop-color="#1F6F5B"/><stop offset="1" stop-color="#11463E"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="0.42" cy="0.32" r="0.6">
+      <stop offset="0" stop-color="#FFF6DF" stop-opacity="0.30"/><stop offset="0.6" stop-color="#FFF6DF" stop-opacity="0.05"/><stop offset="1" stop-color="#FFF6DF" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="shade" x1="0" y1="0.55" x2="0" y2="1">
+      <stop offset="0" stop-color="#062A24" stop-opacity="0"/><stop offset="1" stop-color="#062A24" stop-opacity="0.30"/>
+    </linearGradient>
+
+    <!-- card stock: warm cream, 3 stops along the light -->
+    <linearGradient id="paper" x1="0.1" y1="0" x2="0.6" y2="1">
+      <stop offset="0" stop-color="#FFFDF8"/><stop offset="0.6" stop-color="#F6F2E8"/><stop offset="1" stop-color="#E6DECD"/>
+    </linearGradient>
+    <linearGradient id="stubFill" x1="0" y1="0" x2="0.7" y2="1">
+      <stop offset="0" stop-color="#EE8A58"/><stop offset="0.55" stop-color="#D66B3D"/><stop offset="1" stop-color="#AE4C2B"/>
+    </linearGradient>
+    <linearGradient id="ink" x1="0" y1="0" x2="0.3" y2="1">
+      <stop offset="0" stop-color="#23785F"/><stop offset="1" stop-color="#1B6552"/>
+    </linearGradient>
+    <linearGradient id="rim" x1="0" y1="0" x2="0.5" y2="1">
+      <stop offset="0" stop-color="#FFFFFF" stop-opacity="0.95"/><stop offset="0.42" stop-color="#FFFFFF" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="rimStub" x1="0" y1="0" x2="0.6" y2="1">
+      <stop offset="0" stop-color="#FFE2CC" stop-opacity="0.9"/><stop offset="0.4" stop-color="#FFE2CC" stop-opacity="0"/>
+    </linearGradient>
+
+    <!-- contact + ambient shadow; the stub is lifted, so its shadow is longer and softer -->
+    <filter id="castBody" filterUnits="userSpaceOnUse" x="-256" y="-256" width="1536" height="1536" color-interpolation-filters="sRGB">
+      <feGaussianBlur in="SourceAlpha" stdDeviation="24"/><feOffset dx="8.0" dy="29.4" result="o2"/>
+      <feFlood flood-color="#04251F" flood-opacity="0.36"/><feComposite in2="o2" operator="in" result="s2"/>
+      <feGaussianBlur in="SourceAlpha" stdDeviation="5"/><feOffset dx="2.0" dy="7.3" result="o1"/>
+      <feFlood flood-color="#04251F" flood-opacity="0.42"/><feComposite in2="o1" operator="in" result="s1"/>
+      <feMerge><feMergeNode in="s2"/><feMergeNode in="s1"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+    <filter id="castStub" filterUnits="userSpaceOnUse" x="-256" y="-256" width="1536" height="1536" color-interpolation-filters="sRGB">
+      <feGaussianBlur in="SourceAlpha" stdDeviation="30"/><feOffset dx="7.4" dy="44.1" result="o2"/>
+      <feFlood flood-color="#04251F" flood-opacity="0.36"/><feComposite in2="o2" operator="in" result="s2"/>
+      <feGaussianBlur in="SourceAlpha" stdDeviation="8"/><feOffset dx="2.2" dy="13.2" result="o1"/>
+      <feFlood flood-color="#04251F" flood-opacity="0.36"/><feComposite in2="o1" operator="in" result="s1"/>
+      <feMerge><feMergeNode in="s2"/><feMergeNode in="s1"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+    <!-- bevel on the top face: shade on the edge facing away from the light -->
+    <filter id="bevelBody" filterUnits="userSpaceOnUse" x="-256" y="-256" width="1536" height="1536" color-interpolation-filters="sRGB">
+      <feOffset in="SourceAlpha" dx="-2.1" dy="-6.4"/><feGaussianBlur stdDeviation="7" result="ob"/>
+      <feComposite operator="out" in="SourceAlpha" in2="ob" result="inv"/>
+      <feFlood flood-color="#9A8A68" flood-opacity="0.3"/><feComposite operator="in" in2="inv" result="sh"/>
+      <feComposite operator="over" in="sh" in2="SourceGraphic"/>
+    </filter>
+    <filter id="bevelStub" filterUnits="userSpaceOnUse" x="-256" y="-256" width="1536" height="1536" color-interpolation-filters="sRGB">
+      <feOffset in="SourceAlpha" dx="-1.1" dy="-6.6"/><feGaussianBlur stdDeviation="7" result="ob"/>
+      <feComposite operator="out" in="SourceAlpha" in2="ob" result="inv"/>
+      <feFlood flood-color="#7E2F14" flood-opacity="0.38"/><feComposite operator="in" in2="inv" result="sh"/>
+      <feComposite operator="over" in="sh" in2="SourceGraphic"/>
+    </filter>
+    <!-- letterpress: the ink sits in a recess, so the wall nearest the light casts the shadow -->
+    <filter id="deboss" filterUnits="userSpaceOnUse" x="-256" y="-256" width="1536" height="1536" color-interpolation-filters="sRGB">
+      <feOffset in="SourceAlpha" dx="2.1" dy="6.4"/><feGaussianBlur stdDeviation="3.5" result="ob"/>
+      <feComposite operator="out" in="SourceAlpha" in2="ob" result="inv"/>
+      <feFlood flood-color="#08352B" flood-opacity="0.72"/><feComposite operator="in" in2="inv" result="sh"/>
+      <feComposite operator="over" in="sh" in2="SourceGraphic"/>
+    </filter>
+    <filter id="soft" filterUnits="userSpaceOnUse" x="-256" y="-256" width="1536" height="1536"><feGaussianBlur stdDeviation="30"/></filter>
+    <filter id="grain" filterUnits="userSpaceOnUse" x="-256" y="-256" width="1536" height="1536">
+      <feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" stitchTiles="stitch"/>
+      <feColorMatrix type="saturate" values="0"/>
+      <feComponentTransfer><feFuncA type="table" tableValues="0 0.09"/></feComponentTransfer>
+    </filter>
+
+    <clipPath id="bodyClip"><path d="M248 292 H572 A56 56 0 0 0 628 348 V676 A56 56 0 0 0 572 732 H248 A56 56 0 0 0 192 676 V348 A56 56 0 0 0 248 292 Z"/></clipPath>
+    <clipPath id="stubClip"><path d="M708 292 H776 A56 56 0 0 0 832 348 V676 A56 56 0 0 0 776 732 H708 A56 56 0 0 0 652 676 V661.0 A5 5 0 0 0 652 651.0 V637.0 A5 5 0 0 0 652 627.0 V613.0 A5 5 0 0 0 652 603.0 V589.0 A5 5 0 0 0 652 579.0 V565.0 A5 5 0 0 0 652 555.0 V541.0 A5 5 0 0 0 652 531.0 V517.0 A5 5 0 0 0 652 507.0 V493.0 A5 5 0 0 0 652 483.0 V469.0 A5 5 0 0 0 652 459.0 V445.0 A5 5 0 0 0 652 435.0 V421.0 A5 5 0 0 0 652 411.0 V397.0 A5 5 0 0 0 652 387.0 V373.0 A5 5 0 0 0 652 363.0 V348 A56 56 0 0 0 708 292 Z"/></clipPath>
+    <g id="inkShapes" fill="#fff">
+        <path d="M288 530 C296 412 524 412 532 530 Z"/>
+        <path d="M260 556 H560 A150 118 0 0 1 260 556 Z"/>
+        <path d="M360 646 H460 V690 Q460 698 452 698 H368 Q360 698 360 690 Z"/>
+        <path d="M436.2 473.3 L543.5 353.2 Q548.0 347.8 542.6 343.3 L524.2 327.9 Q518.9 323.4 514.4 328.7 L414.7 455.3 A14.0 14.0 0 0 0 436.2 473.3 Z"/>
+        <path d="M491.9 509.6 L594.1 395.6 Q598.6 390.2 593.2 385.7 L574.8 370.3 Q569.4 365.8 564.9 371.1 L470.4 491.6 A14.0 14.0 0 0 0 491.9 509.6 Z"/>
+    </g>
+    <mask id="inkMask" maskUnits="userSpaceOnUse" x="-256" y="-256" width="1536" height="1536">
+      <rect x="-256" y="-256" width="1536" height="1536" fill="#000"/><use href="#inkShapes"/>
+    </mask>
+    <mask id="lipMask" maskUnits="userSpaceOnUse" x="-256" y="-256" width="1536" height="1536">
+      <rect x="-256" y="-256" width="1536" height="1536" fill="#000"/><use href="#inkShapes" transform="translate(1.8 4.8)"/>
+    </mask>
+  </defs>
+
+  <rect width="1024" height="1024" fill="url(#bg)"/>
+  <rect width="1024" height="1024" fill="url(#glow)"/>
+  <rect width="1024" height="1024" fill="url(#shade)"/>
+
+  <g transform="translate(520 504) scale(0.95) rotate(-8) translate(-512 -512)">
+    <!-- BODY: shadow, card edge (thickness), top face, form shade, grain, rim -->
+    <g filter="url(#castBody)">
+      <path d="M248 292 H572 A56 56 0 0 0 628 348 V676 A56 56 0 0 0 572 732 H248 A56 56 0 0 0 192 676 V348 A56 56 0 0 0 248 292 Z" transform="translate(1.0 7.2)" fill="#B8A886"/>
+      <path d="M248 292 H572 A56 56 0 0 0 628 348 V676 A56 56 0 0 0 572 732 H248 A56 56 0 0 0 192 676 V348 A56 56 0 0 0 248 292 Z" fill="url(#paper)" filter="url(#bevelBody)"/>
+    </g>
+    <g clip-path="url(#bodyClip)">
+      <ellipse cx="650" cy="740" rx="300" ry="160" fill="#B5A688" opacity="0.30" filter="url(#soft)"/>
+      <rect x="0" y="0" width="1024" height="1024" filter="url(#grain)" style="mix-blend-mode:multiply"/>
+      <path d="M248 292 H572 A56 56 0 0 0 628 348 V676 A56 56 0 0 0 572 732 H248 A56 56 0 0 0 192 676 V348 A56 56 0 0 0 248 292 Z" fill="none" stroke="url(#rim)" stroke-width="9"/>
+    </g>
+    <!-- letterpress emblem: lit lip on the far wall, then the ink with its recess shadow -->
+    <rect x="-256" y="-256" width="1536" height="1536" fill="#FFFFFF" opacity="0.85" mask="url(#lipMask)"/>
+    <g filter="url(#deboss)">
+      <rect x="-256" y="-256" width="1536" height="1536" fill="url(#ink)" mask="url(#inkMask)"/>
+    </g>
+
+    <!-- STUB: torn half off, lifting toward the light -->
+    <g transform="rotate(-9 652 732)">
+      <g filter="url(#castStub)">
+        <path d="M708 292 H776 A56 56 0 0 0 832 348 V676 A56 56 0 0 0 776 732 H708 A56 56 0 0 0 652 676 V661.0 A5 5 0 0 0 652 651.0 V637.0 A5 5 0 0 0 652 627.0 V613.0 A5 5 0 0 0 652 603.0 V589.0 A5 5 0 0 0 652 579.0 V565.0 A5 5 0 0 0 652 555.0 V541.0 A5 5 0 0 0 652 531.0 V517.0 A5 5 0 0 0 652 507.0 V493.0 A5 5 0 0 0 652 483.0 V469.0 A5 5 0 0 0 652 459.0 V445.0 A5 5 0 0 0 652 435.0 V421.0 A5 5 0 0 0 652 411.0 V397.0 A5 5 0 0 0 652 387.0 V373.0 A5 5 0 0 0 652 363.0 V348 A56 56 0 0 0 708 292 Z" transform="translate(-0.1 7.3)" fill="#93391D"/>
+        <path d="M708 292 H776 A56 56 0 0 0 832 348 V676 A56 56 0 0 0 776 732 H708 A56 56 0 0 0 652 676 V661.0 A5 5 0 0 0 652 651.0 V637.0 A5 5 0 0 0 652 627.0 V613.0 A5 5 0 0 0 652 603.0 V589.0 A5 5 0 0 0 652 579.0 V565.0 A5 5 0 0 0 652 555.0 V541.0 A5 5 0 0 0 652 531.0 V517.0 A5 5 0 0 0 652 507.0 V493.0 A5 5 0 0 0 652 483.0 V469.0 A5 5 0 0 0 652 459.0 V445.0 A5 5 0 0 0 652 435.0 V421.0 A5 5 0 0 0 652 411.0 V397.0 A5 5 0 0 0 652 387.0 V373.0 A5 5 0 0 0 652 363.0 V348 A56 56 0 0 0 708 292 Z" fill="url(#stubFill)" filter="url(#bevelStub)"/>
+      </g>
+      <g clip-path="url(#stubClip)">
+        <rect x="0" y="0" width="1024" height="1024" filter="url(#grain)" style="mix-blend-mode:multiply"/>
+        <path d="M708 292 H776 A56 56 0 0 0 832 348 V676 A56 56 0 0 0 776 732 H708 A56 56 0 0 0 652 676 V661.0 A5 5 0 0 0 652 651.0 V637.0 A5 5 0 0 0 652 627.0 V613.0 A5 5 0 0 0 652 603.0 V589.0 A5 5 0 0 0 652 579.0 V565.0 A5 5 0 0 0 652 555.0 V541.0 A5 5 0 0 0 652 531.0 V517.0 A5 5 0 0 0 652 507.0 V493.0 A5 5 0 0 0 652 483.0 V469.0 A5 5 0 0 0 652 459.0 V445.0 A5 5 0 0 0 652 435.0 V421.0 A5 5 0 0 0 652 411.0 V397.0 A5 5 0 0 0 652 387.0 V373.0 A5 5 0 0 0 652 363.0 V348 A56 56 0 0 0 708 292 Z" fill="none" stroke="url(#rimStub)" stroke-width="9"/>
+      </g>
+    </g>
+  </g>
 </svg>
