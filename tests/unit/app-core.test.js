@@ -164,6 +164,52 @@ describe("core business rules", () => {
     expect(derived.coworkers[0].balance).toBe(245);
   });
 
+  it("finds the Monday-to-Sunday week and the calendar month of a date", () => {
+    expect(core.periodRange("week", "2026-12-23")).toEqual({ start: "2026-12-21", end: "2026-12-27" });
+    expect(core.periodRange("week", "2026-12-27")).toEqual({ start: "2026-12-21", end: "2026-12-27" });
+    expect(core.periodRange("week", "2027-01-01")).toEqual({ start: "2026-12-28", end: "2027-01-03" });
+    expect(core.periodRange("month", "2024-02-10")).toEqual({ start: "2024-02-01", end: "2024-02-29" });
+    expect(() => core.periodRange("week", "not-a-date")).toThrow();
+  });
+
+  it("summarises a week or month: meal totals, top stores, money in, and current debts", () => {
+    const data = {
+      coworkers: [
+        { id: "c1", name: "Amy", balance: -120 },
+        { id: "c2", name: "Ben", balance: 50 },
+        { id: "c3", name: "Cat", balance: -300 }
+      ],
+      stores: [{ id: "s1", name: "便當王" }, { id: "s2", name: "麵店" }],
+      transactions: [
+        { id: "m1", type: "mealOrder", mealType: "lunch", storeId: "s1", amount: 100, date: "2026-12-21", paymentMethod: "prepaidBalance" },
+        { id: "m2", type: "mealOrder", mealType: "lunch", storeId: "s1", amount: 90, date: "2026-12-22", paymentMethod: "unpaid" },
+        { id: "m3", type: "mealOrder", mealType: "dinner", storeId: "s2", amount: 150, date: "2026-12-27", paymentMethod: "cashToday" },
+        { id: "m4", type: "mealOrder", mealType: "dinner", storeId: "gone", amount: 80, date: "2026-12-23", paymentMethod: "cashToday" },
+        { id: "m5", type: "mealOrder", mealType: "lunch", storeId: "s2", amount: 999, date: "2026-12-28", paymentMethod: "cashToday" },
+        { id: "t1", type: "topup", amount: 500, date: "2026-12-21" },
+        { id: "p1", type: "payment", amount: 60, date: "2026-12-26" },
+        { id: "a1", type: "adjustment", amount: -40, date: "2026-12-22" }
+      ]
+    };
+    const week = core.periodReport(data, { period: "week", date: "2026-12-23" });
+    expect(week.start).toBe("2026-12-21");
+    expect(week.mealCount).toBe(4);
+    expect(week.mealTotal).toBe(420);
+    expect(week.lunchTotal).toBe(190);
+    expect(week.dinnerTotal).toBe(230);
+    expect(week.unpaidMealCount).toBe(1);
+    expect(week.topupTotal).toBe(500);
+    expect(week.paymentTotal).toBe(60);
+    expect(week.topStores.map((row) => [row.name, row.count, row.total])).toEqual([["便當王", 2, 190], ["麵店", 1, 150], ["已刪店家", 1, 80]]);
+    expect(week.debts.map((row) => [row.name, row.owes])).toEqual([["Cat", 300], ["Amy", 120]]);
+    expect(week.debtTotal).toBe(420);
+
+    const month = core.periodReport(data, { period: "month", date: "2026-12-23" });
+    expect(month.mealCount).toBe(5);
+    expect(month.topStores[0].name).toBe("麵店");
+    expect(core.periodReport({}, { period: "month", date: "2026-12-23" }).topStores).toEqual([]);
+  });
+
   it("payment type adds to coworker balance", () => {
     const result = core.calculateDerivedData({
       coworkers: [{ id: "amy", name: "Amy", balance: 0 }],
