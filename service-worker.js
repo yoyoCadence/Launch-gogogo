@@ -1,4 +1,4 @@
-const CACHE_NAME = "launch-gogogo-pwa-v20";
+const CACHE_NAME = "launch-gogogo-pwa-v21";
 const THEATER_ASSET_CACHE_NAME = "launch-gogogo-theater-assets-v10";
 const ASSETS = [
   "./",

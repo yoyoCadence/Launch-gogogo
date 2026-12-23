@@ -2050,6 +2050,15 @@ html[data-theater-style] .payment-flash {
   margin: -4px 0 var(--ds-space-3);
 }
 
+.report-list {
+  margin: var(--ds-space-1, 4px) 0 0;
+  padding: 0;
+  list-style: none;
+  color: var(--ds-color-text-secondary);
+  font-size: var(--ds-font-caption);
+  line-height: 1.7;
+}
+
 .required-label::after {
   content: " *";
   color: var(--ds-color-danger);

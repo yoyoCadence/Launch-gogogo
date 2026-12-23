@@ -18,6 +18,57 @@
     return Math.round(Number(value || 0));
   }
 
+  // The week (Monday to Sunday) or calendar month that contains a YYYY-MM-DD date, as date strings.
+  function periodRange(period, date) {
+    const [y, m, d] = String(date).split("-").map(Number);
+    const at = new Date(Date.UTC(y, m - 1, d));
+    if (Number.isNaN(at.getTime())) throw new Error("日期格式不正確。");
+    const iso = (t) => t.toISOString().slice(0, 10);
+    if (period === "month") {
+      return { start: iso(new Date(Date.UTC(y, m - 1, 1))), end: iso(new Date(Date.UTC(y, m, 0))) };
+    }
+    const offset = (at.getUTCDay() + 6) % 7; // Monday = 0
+    const start = new Date(at.getTime() - offset * 86400000);
+    return { start: iso(start), end: iso(new Date(start.getTime() + 6 * 86400000)) };
+  }
+
+  // Spending in one week or month: meal totals, top stores, money in, and who owes money now.
+  function periodReport({ coworkers = [], stores = [], transactions = [] }, { period = "week", date } = {}) {
+    const { start, end } = periodRange(period, date || todayString());
+    const inPeriod = transactions.filter((entry) => entry.date >= start && entry.date <= end);
+    const meals = inPeriod.filter((entry) => entry.type === "mealOrder");
+    const sum = (items) => items.reduce((total, entry) => total + Number(entry.amount || 0), 0);
+    const byStore = new Map();
+    for (const meal of meals) {
+      const row = byStore.get(meal.storeId) || { storeId: meal.storeId, count: 0, total: 0 };
+      row.count += 1;
+      row.total += Number(meal.amount || 0);
+      byStore.set(meal.storeId, row);
+    }
+    const storeName = (id) => stores.find((store) => store.id === id)?.name || "已刪店家";
+    const topStores = Array.from(byStore.values())
+      .map((row) => ({ ...row, name: storeName(row.storeId) }))
+      .sort((a, b) => b.count - a.count || b.total - a.total || a.name.localeCompare(b.name, "zh-Hant"))
+      .slice(0, 3);
+    const debts = coworkers
+      .filter((coworker) => Number(coworker.balance || 0) < 0)
+      .map((coworker) => ({ id: coworker.id, name: coworker.name, owes: -Number(coworker.balance || 0) }))
+      .sort((a, b) => b.owes - a.owes || String(a.name).localeCompare(String(b.name), "zh-Hant"));
+    return {
+      period, start, end,
+      mealCount: meals.length,
+      mealTotal: sum(meals),
+      lunchTotal: sum(meals.filter((meal) => meal.mealType === "lunch")),
+      dinnerTotal: sum(meals.filter((meal) => meal.mealType === "dinner")),
+      unpaidMealCount: meals.filter((meal) => meal.paymentMethod === "unpaid").length,
+      topupTotal: sum(inPeriod.filter((entry) => entry.type === "topup")),
+      paymentTotal: sum(inPeriod.filter((entry) => entry.type === "payment")),
+      topStores,
+      debts,
+      debtTotal: debts.reduce((total, row) => total + row.owes, 0)
+    };
+  }
+
   // A manual balance adjustment: a whole, non-zero amount that may be negative.
   function parseAdjustmentAmount(value) {
     const text = String(value ?? "").trim();
@@ -208,6 +259,8 @@
     money,
     parseAdjustmentAmount,
     parseMoney,
+    periodRange,
+    periodReport,
     signedMoney,
     sortStores,
     storeStats,

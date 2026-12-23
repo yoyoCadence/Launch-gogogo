@@ -269,6 +269,7 @@ const {
   money,
   parseAdjustmentAmount,
   parseMoney,
+  periodReport,
   signedMoney,
   sortStores,
   storeStats,
@@ -602,6 +603,7 @@ function render() {
   renderCoworkerOptions();
   renderCoworkers();
   renderDailySummary();
+  renderPeriodReport();
   renderCoworkerHistory();
   renderStores("lunch");
   renderStores("dinner");
@@ -802,6 +804,41 @@ function renderDailySummary() {
       </article>
     `;
   }).join("") : `<div class="empty">這一天還沒有紀錄。</div>`;
+}
+
+function renderPeriodReport() {
+  const target = $("#periodReport");
+  if (!target) return;
+  const period = $("#reportPeriodSelect")?.value === "month" ? "month" : "week";
+  const report = periodReport(state, { period, date: $("#ledgerDate")?.value || todayString() });
+  const range = `${report.start.slice(5).replace("-", "/")}–${report.end.slice(5).replace("-", "/")}`;
+  const stores = report.topStores.length
+    ? report.topStores.map((row, index) => `<li>${index + 1}. ${escapeHtml(row.name)} · ${row.count} 份 · ${money(row.total)}</li>`).join("")
+    : "<li>這段期間沒有餐點訂單。</li>";
+  const debts = report.debts.length
+    ? report.debts.map((row) => `<li>${escapeHtml(row.name)} 欠 ${money(row.owes)}</li>`).join("")
+    : "<li>目前沒有人欠款。</li>";
+  target.innerHTML = `
+    <article class="item">
+      <div class="item-title">
+        <strong>${range} 餐點 ${report.mealCount} 份</strong>
+        <span class="money">${money(report.mealTotal)}</span>
+      </div>
+      <p class="muted">午餐 ${money(report.lunchTotal)} · 晚餐 ${money(report.dinnerTotal)}${report.unpaidMealCount ? ` · 其中 ${report.unpaidMealCount} 份記為尚未付款` : ""}</p>
+      <p class="muted">儲值 ${money(report.topupTotal)} · 收款 ${money(report.paymentTotal)}</p>
+    </article>
+    <article class="item">
+      <div class="item-title"><strong>最常點的店家</strong></div>
+      <ul class="report-list">${stores}</ul>
+    </article>
+    <article class="item">
+      <div class="item-title">
+        <strong>目前待收款</strong>
+        <span class="money ${report.debtTotal ? "negative" : ""}">${money(report.debtTotal)}</span>
+      </div>
+      <ul class="report-list">${debts}</ul>
+    </article>
+  `;
 }
 
 function renderCoworkerHistory() {
@@ -1817,7 +1854,8 @@ function bindEvents() {
     if (button) setPage(button.dataset.page);
   });
 
-  $("#ledgerDate").addEventListener("change", renderDailySummary);
+  $("#ledgerDate").addEventListener("change", () => { renderDailySummary(); renderPeriodReport(); });
+  $("#reportPeriodSelect").addEventListener("change", renderPeriodReport);
   $("#historyCoworkerSelect").addEventListener("change", renderCoworkerHistory);
   $("#addCoworkerButton").addEventListener("click", () => openCoworkerEditor());
   $("#addTopupButton").addEventListener("click", () => openTopupEditor());
@@ -1968,6 +2006,7 @@ window.LaunchGoGoGoApp = {
   renderAccountOverview,
   renderCoworkers,
   renderDailySummary,
+  renderPeriodReport,
   renderSettings,
   renderStatusTheater,
   replaceAllData,

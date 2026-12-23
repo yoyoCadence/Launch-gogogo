@@ -73,7 +73,7 @@ Before opening/updating a PR:
 - Run unit + component: `npm test`
 
 ### Service worker
-- Current cache version: `launch-gogogo-pwa-v20`
+- Current cache version: `launch-gogogo-pwa-v21`
 - Bump version string when deploying changes to cached assets
 
 ### Main branch features (as of 2026-04-27)

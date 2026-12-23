@@ -248,6 +248,34 @@ describe("app UI components", () => {
     expect(document.querySelector('select[name="coworkerId"]').value).toBe("c1");
   });
 
+  it("renders the week report for the viewed date and switches to the month", () => {
+    document.body.innerHTML = `
+      <input id="ledgerDate" value="2026-12-23">
+      <select id="reportPeriodSelect"><option value="week">week</option><option value="month">month</option></select>
+      <div id="periodReport"></div>
+    `;
+    window.LaunchGoGoGoApp.state.coworkers = [{ id: "c1", name: "<Amy>", balance: -80 }];
+    window.LaunchGoGoGoApp.state.stores = [{ id: "s1", name: "便當王" }];
+    window.LaunchGoGoGoApp.state.transactions = [
+      { id: "m1", type: "mealOrder", mealType: "lunch", storeId: "s1", coworkerId: "c1", amount: 100, date: "2026-12-22", paymentMethod: "unpaid" },
+      { id: "m2", type: "mealOrder", mealType: "dinner", storeId: "s1", coworkerId: "c1", amount: 120, date: "2026-12-05", paymentMethod: "cashToday" }
+    ];
+
+    window.LaunchGoGoGoApp.renderPeriodReport();
+    let text = document.querySelector("#periodReport").textContent;
+    expect(text).toContain("12/21–12/27 餐點 1 份");
+    expect(text).toContain("其中 1 份記為尚未付款");
+    expect(text).toContain("1. 便當王 · 1 份");
+    expect(text).toContain("<Amy> 欠 $80");
+    expect(document.querySelector("#periodReport").innerHTML).not.toContain("<Amy>");
+
+    document.querySelector("#reportPeriodSelect").value = "month";
+    window.LaunchGoGoGoApp.renderPeriodReport();
+    text = document.querySelector("#periodReport").textContent;
+    expect(text).toContain("12/01–12/31 餐點 2 份");
+    expect(text).toContain("$220");
+  });
+
   it("renders the selected theme as pressed and updates the current name", () => {
     document.body.innerHTML = `
       <span id="currentThemeName"></span>

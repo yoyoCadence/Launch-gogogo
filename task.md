@@ -438,7 +438,7 @@ Tasks:
 
 ### P4 - Weekly And Monthly Reports
 
-Status: Todo
+Status: Done (2026-12-23) — Ledger「週／月報表」panel for the week (Monday–Sunday) or month of the viewed date: meal count and total (lunch / dinner, unpaid meals), top-up and payment totals, top three stores, and who owes money now. Calculations in `app-core.js` `periodReport` with unit tests.
 
 Why: Useful for review, but lower urgency than data safety and daily ordering workflows.
 
