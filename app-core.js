@@ -18,6 +18,15 @@
     return Math.round(Number(value || 0));
   }
 
+  // A manual balance adjustment: a whole, non-zero amount that may be negative.
+  function parseAdjustmentAmount(value) {
+    const text = String(value ?? "").trim();
+    if (!/^[-+]?\d+$/.test(text)) throw new Error("調整金額請填整數，可以是負數。");
+    const amount = Number(text);
+    if (!Number.isSafeInteger(amount) || amount === 0) throw new Error("調整金額不能是 0。");
+    return amount;
+  }
+
   function escapeHtml(value) {
     return String(value ?? "").replace(/[&<>"']/g, (char) => ({
       "&": "&amp;",
@@ -197,6 +206,7 @@
     escapeHtml,
     googleSearchUrl,
     money,
+    parseAdjustmentAmount,
     parseMoney,
     signedMoney,
     sortStores,

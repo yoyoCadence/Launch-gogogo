@@ -202,6 +202,52 @@ describe("app UI components", () => {
     expect(document.querySelector("#dailyTotal").textContent).toBe("");
   });
 
+  it("adjustment entries can be edited from the daily summary and show their sign", () => {
+    document.body.innerHTML = `
+      <input id="ledgerDate" value="2026-04-27">
+      <div id="dailyTotal"></div>
+      <div id="dailySummary"></div>
+    `;
+    window.LaunchGoGoGoApp.state.coworkers = [
+      { id: "c1", name: "Amy", balance: 0, createdAt: "", updatedAt: "" }
+    ];
+    window.LaunchGoGoGoApp.state.transactions = [
+      {
+        id: "a1", date: "2026-04-27", type: "adjustment",
+        coworkerId: "c1", storeId: null, mealName: "", amount: -60, note: "上週舊帳",
+        mealType: null, paymentMethod: null, createdAt: "", updatedAt: ""
+      }
+    ];
+
+    window.LaunchGoGoGoApp.renderDailySummary();
+
+    const summary = document.querySelector("#dailySummary");
+    expect(summary.textContent).toContain("餘額調整：Amy");
+    expect(summary.textContent).toContain("-$60");
+    expect(summary.textContent).toContain("上週舊帳");
+    expect(summary.querySelector('[data-action="edit-transaction"][data-id="a1"]')).not.toBeNull();
+    expect(document.querySelector("#dailyTotal").textContent).toBe("");
+  });
+
+  it("the adjustment form allows negative whole amounts and asks for a reason", () => {
+    window.LaunchGoGoGoApp.state.coworkers = [
+      { id: "c1", name: "Amy", balance: 0, createdAt: "", updatedAt: "" },
+      { id: "c2", name: "Ben", balance: 0, createdAt: "", updatedAt: "" }
+    ];
+    document.body.innerHTML = `<form>${window.LaunchGoGoGoApp.adjustmentFields(null, "c2")}</form>`;
+
+    const amount = document.querySelector('input[name="amount"]');
+    expect(amount.hasAttribute("min")).toBe(false);
+    expect(amount.getAttribute("step")).toBe("1");
+    expect(document.querySelector('textarea[name="note"]').required).toBe(true);
+    expect(document.querySelector('select[name="coworkerId"]').value).toBe("c2");
+
+    document.body.innerHTML = `<form>${window.LaunchGoGoGoApp.adjustmentFields({ date: "2026-04-01", coworkerId: "c1", amount: -40, note: "折扣 <b>" })}</form>`;
+    expect(document.querySelector('input[name="amount"]').value).toBe("-40");
+    expect(document.querySelector('textarea[name="note"]').value).toBe("折扣 <b>");
+    expect(document.querySelector('select[name="coworkerId"]').value).toBe("c1");
+  });
+
   it("renders the selected theme as pressed and updates the current name", () => {
     document.body.innerHTML = `
       <span id="currentThemeName"></span>

@@ -142,6 +142,28 @@ describe("core business rules", () => {
     expect(nullMealTypeResult.ok).toBe(true);
   });
 
+  it("parses manual adjustment amounts as whole, non-zero numbers that may be negative", () => {
+    expect(core.parseAdjustmentAmount("-50")).toBe(-50);
+    expect(core.parseAdjustmentAmount(" +30 ")).toBe(30);
+    expect(core.parseAdjustmentAmount(12)).toBe(12);
+    for (const bad of ["0", "-0", "", "abc", "1.5", "1e3", "--2"]) {
+      expect(() => core.parseAdjustmentAmount(bad)).toThrow();
+    }
+  });
+
+  it("positive and negative adjustments move the balance both ways", () => {
+    const derived = core.calculateDerivedData({
+      coworkers: [{ id: "c1", name: "Amy", balance: 0 }],
+      stores: [],
+      transactions: [
+        { id: "t1", type: "topup", coworkerId: "c1", amount: 300, date: "2026-04-01" },
+        { id: "a1", type: "adjustment", coworkerId: "c1", amount: -80, date: "2026-04-02" },
+        { id: "a2", type: "adjustment", coworkerId: "c1", amount: 25, date: "2026-04-03" }
+      ]
+    });
+    expect(derived.coworkers[0].balance).toBe(245);
+  });
+
   it("payment type adds to coworker balance", () => {
     const result = core.calculateDerivedData({
       coworkers: [{ id: "amy", name: "Amy", balance: 0 }],

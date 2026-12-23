@@ -413,7 +413,7 @@ Launch-GoGoGo 的 UI 採用 mobile-first、iOS dark productivity 風格。後續
 }
 ```
 
-目前 UI 支援 `topup`、`payment` 與 `mealOrder`。`adjustment` 已保留在模型與匯入流程中，尚未提供手動編輯介面。
+目前 UI 支援 `topup`、`payment`、`mealOrder` 與 `adjustment`。餘額調整可從記帳頁的「餘額調整」或同事卡片的「調整」新增：金額填整數、可以是負數（不能是 0），並且要寫原因，之後可在當日紀錄裡編輯或刪除。
 
 ## 已完成功能
 
@@ -446,7 +446,7 @@ Launch-GoGoGo 的 UI 採用 mobile-first、iOS dark productivity 風格。後續
 
 詳細待辦與驗收標準請看 [`task.md`](./task.md)。
 
-1. 加入 `adjustment` 手動調整紀錄 UI，讓舊帳、折扣、臨時補差額更好處理。
+1. ~~加入 `adjustment` 手動調整紀錄 UI~~（已完成）。
 2. 加入附近喜好店家推薦，依使用者設定過的 Google Maps / 店家連結與目前地理位置，推薦當下附近可吃的店。
    - 店家資料擴充：在 Store 保留 Google Maps 連結、Place ID 或座標欄位，並維持手動輸入連結可用。
    - 偏好設定：讓使用者把店家標記為喜好店家，並可設定午餐 / 晚餐適用、喜好程度、備註。
