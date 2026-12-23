@@ -267,6 +267,7 @@ const {
   escapeHtml,
   googleSearchUrl,
   money,
+  parseAdjustmentAmount,
   parseMoney,
   signedMoney,
   sortStores,
@@ -710,6 +711,7 @@ function renderCoworkerItem(coworker) {
         <div class="card-actions">
           <button type="button" data-action="show-coworker-theater" data-id="${coworker.id}">小劇場</button>
           <button type="button" data-action="open-payment" data-id="${coworker.id}">收款</button>
+          <button type="button" data-action="open-adjustment" data-id="${coworker.id}">調整</button>
           <button type="button" data-action="edit-coworker" data-id="${coworker.id}">編輯</button>
         </div>
       </div>
@@ -775,6 +777,7 @@ function renderDailySummary() {
           </div>
           <p class="muted">${escapeHtml(entry.note || "無備註")}</p>
           <div class="card-actions">
+            <button type="button" data-action="edit-transaction" data-id="${entry.id}">編輯</button>
             <button type="button" data-action="delete-transaction" data-id="${entry.id}">刪除</button>
           </div>
         </article>
@@ -817,7 +820,7 @@ function renderCoworkerHistory() {
       <article class="item">
         <div class="item-title">
           <strong>${entry.date} · ${typeLabel}</strong>
-          <span class="money">${direction}${money(entry.amount)}</span>
+          <span class="money">${entry.type === "adjustment" && entry.amount < 0 ? signedMoney(entry.amount) : `${direction}${money(entry.amount)}`}</span>
         </div>
         <div class="muted">${entry.type === "mealOrder" ? `${escapeHtml(store?.name || "已刪店家")} · ${escapeHtml(entry.mealName || DEFAULT_MEAL_NAME)} · ${PAYMENT_LABELS[entry.paymentMethod]}` : escapeHtml(entry.note || "無備註")}</div>
       </article>
@@ -1429,6 +1432,53 @@ function openPaymentEditor(coworkerId = null, transaction = null) {
   });
 }
 
+function adjustmentFields(transaction = null, coworkerId = "") {
+  return `
+      <label class="field">
+        ${requiredLabel("日期")}
+        <input name="date" type="date" required value="${transaction?.date || $("#ledgerDate")?.value || todayString()}">
+      </label>
+      <label class="field">
+        ${requiredLabel("同事")}
+        <select name="coworkerId" required>${coworkerOptions(transaction?.coworkerId || coworkerId)}</select>
+      </label>
+      <label class="field">
+        ${requiredLabel("調整金額")}
+        <input name="amount" type="number" inputmode="numeric" step="1" required value="${transaction?.amount ?? ""}" placeholder="例如 -50 或 30">
+        <small class="muted">正數增加餘額，負數減少餘額（例如舊帳、折扣或補差額）。</small>
+      </label>
+      <label class="field">
+        ${requiredLabel("原因")}
+        <textarea name="note" required>${escapeHtml(transaction?.note || "")}</textarea>
+      </label>
+    `;
+}
+
+function openAdjustmentEditor(transaction = null, coworkerId = "") {
+  if (!state.coworkers.length) {
+    alert("請先新增同事。");
+    return;
+  }
+  openDialog({
+    title: transaction ? "編輯餘額調整" : "新增餘額調整",
+    body: adjustmentFields(transaction, coworkerId),
+    onSave: async (formData) => {
+      const note = String(formData.get("note") || "").trim();
+      if (!note) throw new Error("請寫下調整原因，之後對帳才看得懂。");
+      const entry = transaction || { id: uid(), type: "adjustment", mealType: null, storeId: null, mealName: "", paymentMethod: null, createdAt: nowIso() };
+      await putItem(STORE_NAMES.transactions, {
+        ...entry,
+        date: formData.get("date"),
+        coworkerId: formData.get("coworkerId"),
+        amount: parseAdjustmentAmount(formData.get("amount")),
+        note,
+        updatedAt: nowIso()
+      });
+    },
+    onDelete: transaction ? async () => deleteItem(STORE_NAMES.transactions, transaction.id) : null
+  });
+}
+
 function orderStoreFields(mealType, selectedStoreId = "") {
   return `
     <label class="field">
@@ -1771,6 +1821,7 @@ function bindEvents() {
   $("#historyCoworkerSelect").addEventListener("change", renderCoworkerHistory);
   $("#addCoworkerButton").addEventListener("click", () => openCoworkerEditor());
   $("#addTopupButton").addEventListener("click", () => openTopupEditor());
+  $("#addAdjustmentButton").addEventListener("click", () => openAdjustmentEditor());
   $("#addOrderButton").addEventListener("click", () => openOrderEditor());
   $("#addLunchStoreButton").addEventListener("click", () => openStoreEditor("lunch"));
   $("#addDinnerStoreButton").addEventListener("click", () => openStoreEditor("dinner"));
@@ -1821,11 +1872,13 @@ function bindEvents() {
       renderStatusTheater();
     }
     if (action === "open-payment") openPaymentEditor(id);
+    if (action === "open-adjustment") openAdjustmentEditor(null, id);
     if (action === "edit-coworker") openCoworkerEditor(state.coworkers.find((item) => item.id === id));
     if (action === "edit-transaction") {
       const entry = state.transactions.find((item) => item.id === id);
       if (entry?.type === "topup") openTopupEditor(entry);
       if (entry?.type === "payment") openPaymentEditor(null, entry);
+      if (entry?.type === "adjustment") openAdjustmentEditor(entry);
       if (entry?.type === "mealOrder") openOrderEditor(entry);
     }
     if (action === "delete-transaction") deleteTransaction(id);
@@ -1904,6 +1957,7 @@ async function init() {
 }
 
 window.LaunchGoGoGoApp = {
+  adjustmentFields,
   bindOrderStoreToggle,
   importDataFile,
   orderStoreFields,

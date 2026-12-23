@@ -30,7 +30,7 @@ Why: Coworkers needed a way to pay back cash owed without going through meal ord
 
 ### P0 - Manual Balance Adjustment UI
 
-Status: Todo
+Status: Done (2026-12-23) — Ledger toolbar「餘額調整」and coworker card「調整」open the editor; adjustments in the daily summary can be edited or deleted; unit and component tests added. A Playwright flow is not added yet.
 
 Why: The data model already supports `adjustment` (import only). Adding an editor closes the gap for corrections, discounts, and manual balance fixes that don't fit topup or payment.
 

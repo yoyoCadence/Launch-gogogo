@@ -64,7 +64,7 @@ Before opening/updating a PR:
 | `topup` | +amount | yes |
 | `payment` | +amount | yes (收款，distinct from topup) |
 | `mealOrder` | -amount if prepaidBalance or unpaid | yes |
-| `adjustment` | +amount (can be negative) | no — import only |
+| `adjustment` | +amount (can be negative) | yes (Ledger toolbar「餘額調整」or a coworker card「調整」; whole non-zero amount, reason required) |
 
 ### Test coverage
 - Unit tests: `tests/unit/app-core.test.js` (13 tests)
@@ -73,7 +73,7 @@ Before opening/updating a PR:
 - Run unit + component: `npm test`
 
 ### Service worker
-- Current cache version: `launch-gogogo-pwa-v19`
+- Current cache version: `launch-gogogo-pwa-v20`
 - Bump version string when deploying changes to cached assets
 
 ### Main branch features (as of 2026-04-27)
